@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backfill the Google business contact book from Odoo (uptownfixitchicago@gmail.com).
+"""Backfill the Google business contact book from Odoo, using a dedicated business Google account.
 
 For every active Odoo client: match an existing Google contact (by odoo:<id> externalId,
 then phone, then email, then exact name); fill gaps (address, email, org, service group,
