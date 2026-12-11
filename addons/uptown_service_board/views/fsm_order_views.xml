@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- The working list: one row per service call, soonest first. -->
+    <record id="view_fsm_order_service_list" model="ir.ui.view">
+        <field name="name">fsm.order.service.list</field>
+        <field name="model">fsm.order</field>
+        <field name="arch" type="xml">
+            <list string="Service Calls"
+                  default_order="scheduled_date_start asc, id asc">
+                <field name="scheduled_date_start" string="When"/>
+                <field name="scheduled_duration" string="Hrs" optional="show"/>
+                <field name="name" string="Job"/>
+                <field name="partner_id" string="Client"/>
+                <field name="client_address" string="Address" optional="show"/>
+                <field name="stage_id" string="Status" widget="badge"/>
+                <field name="team_id" optional="hide"/>
+                <field name="location_id" string="Service Address" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fsm_order_service_search" model="ir.ui.view">
+        <field name="name">fsm.order.service.search</field>
+        <field name="model">fsm.order</field>
+        <field name="arch" type="xml">
+            <search string="Service Calls">
+                <field name="name" string="Job"/>
+                <field name="partner_id" string="Client"/>
+                <field name="client_address" string="Address"/>
+                <filter name="today" string="Today"
+                        domain="[('scheduled_date_start','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                                 ('scheduled_date_start','&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="upcoming" string="Upcoming"
+                        domain="[('scheduled_date_start','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <separator/>
+                <filter name="open_jobs" string="Open"
+                        domain="[('stage_id.name','not in',['Completed','Cancelled','Closed'])]"/>
+                <filter name="done" string="Completed / Cancelled"
+                        domain="[('stage_id.name','in',['Completed','Cancelled','Closed'])]"/>
+                <separator/>
+                <filter name="my_calls" string="Mine"
+                        domain="[('person_id.user_id','=',uid)]"/>
+                <group>
+                    <filter name="group_stage" string="Status" domain="[]" context="{'group_by':'stage_id'}"/>
+                    <filter name="group_day" string="Day" domain="[]"
+                            context="{'group_by':'scheduled_date_start:day'}"/>
+                    <filter name="group_client" string="Client" domain="[]" context="{'group_by':'partner_id'}"/>
+                    <filter name="group_team" string="Team" domain="[]" context="{'group_by':'team_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fsm_service_calls" model="ir.actions.act_window">
+        <field name="name">Service Calls</field>
+        <field name="res_model">fsm.order</field>
+        <field name="view_mode">list,form,calendar,timeline</field>
+        <field name="view_id" ref="view_fsm_order_service_list"/>
+        <field name="search_view_id" ref="view_fsm_order_service_search"/>
+        <field name="context">{'search_default_upcoming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No service calls booked.</p>
+            <p>Create one from a client's opportunity, or add it here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_fsm_service_calls"
+              name="Service Calls"
+              parent="fieldservice.root"
+              action="action_fsm_service_calls"
+              sequence="5"/>
+
+</odoo>

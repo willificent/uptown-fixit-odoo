@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Invoice totals block: Purchases / Sales Tax / Labor / Total.
+        Odoo's stock block prints a running "Untaxed Amount" subtotal plus a tax row
+        that names its own base ("Sales Tax on $643.28"), and the row order cannot be
+        changed by inserting anything - the subtotal, tax and total rows all come out
+        of the single account.document_tax_totals call. So we emit the four rows here.
+        Every amount comes from o.tax_totals at render time.
+    -->
+    <template id="report_invoice_uf_totals" inherit_id="account.report_invoice_document" priority="99">
+        <xpath expr="//div[@id='total']" position="inside">
+            <style>
+                #total table.o_total_table tr.o_total td,
+                #total table.o_total_table tr.o_total td strong,
+                #total table.o_total_table tr.o_total td span {
+                    font-size: <t t-out="o.company_id.uf_total_font_size or 17"/>pt !important;
+                    font-weight: 800 !important;
+                    color: #000000 !important;
+                    line-height: 1.2 !important;
+                }
+                #total table.o_total_table tr.o_total td {
+                    padding-top: 7px !important;
+                    padding-bottom: 7px !important;
+                }
+                #total table.o_total_table tr.o_total {
+                    border-top: 2px solid #000000 !important;
+                    border-bottom: 2px solid #000000 !important;
+                }
+                #total table.o_total_table tr.o_amount_split td {
+                    padding-bottom: 1px !important;
+                }
+                div[name='comment'], div[name='comment'] p, div[name='comment'] span {
+                    font-size: <t t-out="o.company_id.uf_terms_font_size or 8.5"/>pt !important;
+                    line-height: 1.25 !important;
+                }
+                div[name='comment'] p { margin: 0 0 2px 0 !important; }
+            </style>
+            <style t-if="o.company_id.uf_line_amount_mode == 'hidden'">
+                th[name='th_subtotal'], td[name='td_subtotal'] { display: none !important; }
+            </style>
+        </xpath>
+
+        <!--
+            Line-item amount column. With one unit per line Odoo prints the unit price
+            twice, which reads like an error; the company setting decides whether the
+            column is hidden, repeats the price, or carries the tax with it.
+        -->
+        <xpath expr="//td[@name='td_subtotal']" position="replace">
+            <td name="td_subtotal" class="text-end o_price_total">
+                <span t-if="not hide_prices and o.company_id.uf_line_amount_mode == 'taxed'"
+                      class="text-nowrap" t-out="line.price_total"
+                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                <span t-if="not hide_prices and o.company_id.uf_line_amount_mode == 'untaxed'"
+                      class="text-nowrap" t-out="line.price_subtotal"
+                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+            </td>
+        </xpath>
+
+        <xpath expr="//div[@id='total']//t[@t-call='account.document_tax_totals']" position="replace">
+            <t t-if="o.tax_totals">
+                <t t-set="tt" t-value="o.tax_totals"/>
+                <t t-set="purchases" t-value="0.0"/>
+                <t t-foreach="tt['subtotals']" t-as="sub">
+                    <t t-foreach="sub['tax_groups']" t-as="grp">
+                        <t t-set="purchases" t-value="purchases + (grp['display_base_amount_currency'] or 0.0)"/>
+                    </t>
+                </t>
+                <t t-set="labor" t-value="(tt['base_amount_currency'] or 0.0) - purchases"/>
+                <t t-if="o.company_id.uf_split_totals">
+
+                    <tr t-if="purchases and o.company_id.uf_label_purchases" class="o_amount_split">
+                        <td><span t-out="o.company_id.uf_label_purchases"/></td>
+                        <td class="text-end"><span class="text-nowrap" t-out="purchases"
+                            t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                    </tr>
+                    <tr t-if="tt['tax_amount_currency'] and o.company_id.uf_label_tax" class="o_amount_split">
+                        <td><span t-out="o.company_id.uf_label_tax"/></td>
+                        <td class="text-end"><span class="text-nowrap" t-out="tt['tax_amount_currency']"
+                            t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                    </tr>
+                    <tr t-if="labor and o.company_id.uf_label_labor" class="o_amount_split">
+                        <td><span t-out="o.company_id.uf_label_labor"/></td>
+                        <td class="text-end"><span class="text-nowrap" t-out="labor"
+                            t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                    </tr>
+
+                </t>
+                <t t-else="">
+                    <tr class="o_amount_split">
+                        <td><span>Total before tax</span></td>
+                        <td class="text-end"><span class="text-nowrap" t-out="tt['base_amount_currency']"
+                            t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                    </tr>
+                    <tr t-if="tt['tax_amount_currency']" class="o_amount_split">
+                        <td><span>Tax</span></td>
+                        <td class="text-end"><span class="text-nowrap" t-out="tt['tax_amount_currency']"
+                            t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                    </tr>
+                </t>
+
+                <tr class="o_total">
+                    <td><strong>Total</strong></td>
+                    <td class="text-end"><strong><span class="text-nowrap" t-out="tt['total_amount_currency']"
+                        t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></strong></td>
+                </tr>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

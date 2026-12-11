@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_uf" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.uptown_invoice_report</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="invoicing_settings" position="after">
+                <block title="Invoice Appearance" name="uf_invoice_appearance">
+                    <setting id="uf_split_totals"
+                             company_dependent="1"
+                             help="Rows printed in the invoice totals block. Amounts are always computed from the invoice itself; only the wording is yours.">
+                        <field name="uf_split_totals"/>
+                        <div class="content-group mt-2" invisible="not uf_split_totals">
+                            <div class="row">
+                                <label for="uf_label_purchases" class="col-lg-4 o_light_label"/>
+                                <field name="uf_label_purchases" class="col-lg-4"/>
+                            </div>
+                            <div class="row">
+                                <label for="uf_label_tax" class="col-lg-4 o_light_label"/>
+                                <field name="uf_label_tax" class="col-lg-4"/>
+                            </div>
+                            <div class="row">
+                                <label for="uf_label_labor" class="col-lg-4 o_light_label"/>
+                                <field name="uf_label_labor" class="col-lg-4"/>
+                            </div>
+                            <div class="row">
+                                <label for="uf_line_amount_mode" class="col-lg-4 o_light_label"/>
+                                <field name="uf_line_amount_mode" class="col-lg-6" widget="radio" options="{'horizontal': true}"/>
+                            </div>
+                            <div class="row">
+                                <label for="uf_total_font_size" class="col-lg-4 o_light_label"/>
+                                <field name="uf_total_font_size" class="col-lg-3"/>
+                            </div>
+                            <div class="row">
+                                <label for="uf_terms_font_size" class="col-lg-4 o_light_label"/>
+                                <field name="uf_terms_font_size" class="col-lg-3"/>
+                            </div>
+                            <div class="text-muted mt-2">
+                                Clear a label to hide that row. Lower the terms size if long terms spill to a second page.
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>
